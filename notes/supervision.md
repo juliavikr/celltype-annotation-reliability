@@ -1,5 +1,12 @@
 # Guidance from Arianna
 
+## 11 Dec 2026 (meeting)
+- Narrow the focus to two questions: **granularity** (how specific are each study's labels?) and **biological identity** (do labelled cells express the right marker genes?). Cross-study agreement and explaining discrepancies are dropped.
+- **Focus on generalising:** find one algorithm that works on all datasets.
+- The algorithm should be applicable to other datasets and output a score (explore options) for how good the annotation is, e.g. based on granularity.
+- Compare manual vs algorithm.
+- Develop a general algorithm.
+
 ## 20 Nov 2026
 - Focus on blood/PBMC: many datasets, well-characterized cell populations.
 - Start with CELLxGENE Census: a standardized framework to compare annotations across studies.

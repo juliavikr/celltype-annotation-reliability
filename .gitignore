@@ -3,7 +3,6 @@ data/*
 !data/README.md
 *.h5ad
 *.parquet
-results/*.csv
 # python / jupyter
 __pycache__/
 *.pyc
@@ -12,3 +11,8 @@ __pycache__/
 # OS
 .DS_Store
 .pytest_cache/
+# notebook scratch files and installers
+notebooks/data/
+notebooks/cache/
+notebooks/write/
+Miniforge3-*.sh

@@ -19,3 +19,6 @@
 | Granularity | | |
 | Ground truth | | |
 | Doublet | | |
+| Information content (specificity, G) | | leukocyte 0.22 vs CD4 T cell 0.55 |
+| AUROC (marker support, M) | | 0.5 = random, 1 = perfect |
+| kNN purity (structure, S) | | |

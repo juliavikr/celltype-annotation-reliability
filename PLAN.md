@@ -1,148 +1,88 @@
-# 4-week project plan
+# Project plan
 
-**Project:** Are existing cell-type annotations consistent and reliable enough to be used as ground truth for training future models?
-**Scope (agreed with Arianna, 20 Nov):** human blood / PBMC, data from CELLxGENE Census (other sources allowed if useful). No specific model in mind; the question is about the labels themselves.
-**Timeline:** Fri 20 Nov → Thu 17 Dec 2026. Presentation date, format and length: *ask the professor* (see `notes/questions.md`).
+**Question:** Are existing cell-type annotations reliable enough to be used as ground truth for training future models?
 
-Tick the boxes as you go (edit this file on GitHub or locally and commit). Each week ends with a short update email to Arianna.
+**Approach (agreed with Arianna, 11 Dec):** build **one general algorithm** that takes any annotated single-cell dataset and scores how good its labels are, then compare it with manual judgement and apply it to several blood datasets.
 
-## The four questions
+**Scope:** human blood / PBMC, data from CELLxGENE Census, markers from CellMarker 2.0.
 
-| # | Question | Measured how | Notebook |
-|---|----------|--------------|----------|
-| 1 | **Granularity:** how specific are each study's labels? | Number of labels and Cell Ontology depth per dataset | `02` |
-| 2 | **Biological identity:** do labelled cells express the right marker genes? | CellMarker 2.0 marker scores per labelled population | `04` |
+## The algorithm in one table
 
+For every label in a dataset (code: `src/celltype_rel/score.py`):
 
-Focus on generalising! One algorithm that works on all the datasets. 
-- Algorithm that can be applied to other datasets, outputs a score (explore options) on how the good annotation is (ex based on the granualrity)
-- Manually vs algorithm
-- Develop a general algorithm
+| Score | Question | How | Range |
+|---|---|---|---|
+| **G** granularity | How specific is the label? | Information content in the Cell Ontology (few descendants = specific) | 0 vague … 1 specific |
+| **M** biological identity | Do labelled cells express the label's marker genes? | AUROC of a consensus-marker score, labelled cells vs unrelated cells | 0.5 random … 1 perfect |
+| **S** structure | Do cells with the label group together? | Share of 15 nearest neighbours with the same label | 0 … 1 |
 
-## Overview
-
-| Goal | Checkpoint |
-|------|------------|
-| Basics, papers, tools | You can explain the pipeline and ran notebook 00 |
-| Data, ontology, annotation strategies | Datasets chosen, Finding 1 draft, strategy table |
-| Findings 2, 3, 4 | One draft figure per finding |
-| Final figures, slides, rehearsal | Talk rehearsed twice, repo tagged |
-
-If you fall behind: Findings 1, 2 and 4 (strategy part) are enough for a solid talk; present Finding 3 as a pilot.
+**Verdict per label:** *reliable* (specific + supported) · *broad* (supported, vague) · *overconfident* (specific, not supported) · *weak* · *untested* (no markers).
+**Dataset summary:** cell-weighted G, M, S and the share of cells in each verdict.
 
 ---
 
-## Foundations
+## Done
+- [x] Setup: repo, conda environment, tests
+- [x] Background: Luecken, Pasquini, Hu (notes in `notes/papers/`), glossary
+- [x] Notebook 00: PBMC 3k tutorial, manual annotation, CellTypist comparison
+- [x] CellMarker 2.0 downloaded; marker lookup for B / CD14+ monocyte / NK (`scripts/cellmarker_lookup.py`)
+- [x] Explored blood datasets in CELLxGENE (`notes/explorer_blood_datasets.md`)
+- [x] Algorithm v1 written and unit-tested (`src/celltype_rel/markers.py`, `score.py`, `tests/`)
 
-**set up**
-- [x] Clone this repo: `git clone https://github.com/juliavikr/celltype-annotation-reliability.git`
-- [x] Install Miniconda, then `conda env create -f environment.yml` and `conda activate celltype-rel`
-- [x] Check: `pytest` passes (3 tests), `jupyter lab` opens
-- [x] Email the professor about presentation date, format, length, audience
+## Step 1 · Understand the algorithm
+- [ ] Read `src/celltype_rel/score.py` top to bottom (the docstring at the top explains everything); ask about anything unclear
+- [ ] Run `pytest`: 9 tests should pass
+- [ ] In `notes/glossary.md`, explain in your own words: information content, AUROC, kNN purity
 
-**biology basics + Luecken & Theis (2019)**
-- [x] Watch a short intro to DNA → RNA → protein and to single-cell RNA-seq (search "10x Genomics single cell explained")
-- [x] Read chapters 1–2 of the free book *Single-cell best practices* (sc-best-practices.org), the updated version of the Luecken paper
-- [x] Luecken: first pass (abstract, figures, headings), then the pre-processing section and the clustering / cluster annotation section
-- [x] Fill in `notes/glossary.md` and `notes/papers/luecken.md`
+## Step 2 · Marker reference (`notebooks/02_marker_reference`)
+- [ ] Run the notebook; it saves `data/processed/markers_blood.csv`
+- [ ] Check the marker lists for B, NK, CD4 T, CD8 T, monocytes, DC: do they make biological sense?
+- [ ] Note 2–3 examples of wrong markers that the cleaning removed (for a slide)
+- [ ] Write the section "Marker reference" in `notes/findings.md`
 
-**hands-on**
-- [x] Notebook `00_learning_pbmc3k`: run the scanpy PBMC 3k tutorial, explaining each step in your own words
-- [x] Label the clusters by hand using marker genes
+## Step 3 · Manual vs algorithm on PBMC 3k (`notebooks/03_score_pbmc3k`)
+- [ ] Score your manual labels and the CellTypist labels
+- [ ] Make the G-vs-M plot for both (saved to `figures/`)
+- [ ] Fill the "my verdict vs algorithm" table in the notebook: where do you and the algorithm disagree, and why?
+- [ ] Write the section "Manual vs algorithm" in `notes/findings.md`
 
-**Pasquini et al. (2021)**
-- [x] Read section 2: marker-database methods, correlation with a reference, supervised classifiers
-- [x] In `notes/papers/pasquini.md`, make a table: method family · input needed · example tool · weak spot
-- [x] Note the cell *type* vs cell *state* distinction, a source of disagreement
+## Step 4 · Validation (`notebooks/04_validation`)
+- [ ] Run the four sabotage tests (noise, coarser labels, swapped labels, fake subtypes)
+- [ ] Check every test behaves as expected; save `figures/validation_noise.png`
+- [ ] Write the section "Validation" in `notes/findings.md`
 
-**Hu et al. (2023), CellMarker 2.0**
-- [x] Read the abstract, database construction and statistics; skim the web tools
-- [x] On the website, look up B cell, CD14+ monocyte and NK cell: how many markers each? Do sources agree?
-- [x] Download the human marker table to `data/raw/cellmarker2_human.xlsx`
-- [x] Fill in `notes/papers/hu.md`
+## Step 5 · Apply to CELLxGENE blood datasets (`notebooks/05_census_datasets`)
+- [ ] Run on the 4 datasets from `notes/explorer_blood_datasets.md` (20,000 cells each)
+- [ ] Record the Census version in `notes/log.md`
+- [ ] Compare the datasets: most specific? best supported? which labels would you *not* trust as ground truth?
+- [ ] Optional: try the command-line version on one file: `python scripts/score_dataset.py ...`
+- [ ] Write the section "CELLxGENE datasets" in `notes/findings.md`
 
-**ontologies + manual vs automated**
-- [x] Browse the Cell Ontology on EBI OLS: B cell → parents up to "cell", children down
-- [x] Read the README of `chanzuckerberg/cellxgene-ontology-guide`; try `src/celltype_rel/ontology.py` in a notebook
-- [x] In notebook 00, run CellTypist and compare with your manual labels
-
-## Data, ontology, strategies
-
-**meet CELLxGENE**
-- [ ] On cellxgene.cziscience.com open 2–3 blood datasets in the Explorer; colour by `cell_type`; also look at the authors' own label columns
-- [ ] Read the CELLxGENE schema page on `cell_type_ontology_term_id`, `assay`, `disease`, `is_primary_data`
-
-**metadata (notebook 01)**
-- [ ] Pull the blood metadata from Census; record the Census version in `notes/log.md`
-- [ ] Choose 4–6 datasets from different studies (10x, >20,000 cells); justify in `notes/datasets.md`
-
-**Finding 1 (notebook 02)**
-- [ ] Labels per dataset, ontology depth, heatmap of which dataset uses which label
-- [ ] Group labels by lineage (T, B, NK, myeloid); draw the T-cell sub-tree marking each dataset's terms
-
-**expression data (notebook 03)**
-- [ ] Download the chosen datasets via Census; also the original files (with author labels) if size allows
-- [ ] Quick UMAP per dataset coloured by `cell_type`
-
-**annotation strategy table**
-- [ ] For each chosen dataset, read the paper's methods section: how were cells annotated?
-- [ ] Fill `data/processed/annotation_strategies.csv` (template in `notes/annotation_strategies_template.csv`)
-
-**markers + checkpoint**
-- [ ] Prepare the CellMarker blood marker list mapped to CL IDs (notebook 04, first cells)
-- [ ] Write `notes/findings.md` section 1
-- [ ] Weekly update to Arianna with the Finding 1 heatmap and the strategy table
-
-## Findings 2, 3, 4
-
-**Finding 2, biological identity (notebook 04)**
-- [ ] Marker scores per cell; % of each labelled population whose own markers score highest
-- [ ] Look closely at unsupported populations: doublets? wrong label? marker missing?
-- [ ] Figure: dot plot of canonical markers vs labels, one panel per dataset
-
-**Finding 3, cross-study agreement (notebook 05)**
-- [ ] Train on A, predict B, for every pair
-- [ ] Classify each prediction as exact / compatible / conflict with `relation()`
-- [ ] Figure: dataset × dataset heatmap + stacked bar of the three categories
-
-**Finding 4, explanation (notebook 06)**
-- [ ] Do same-strategy pairs agree more than mixed pairs?
-- [ ] Author label vs CL term: how often did mapping make labels broader or change them?
-- [ ] 2–3 worked examples of specific populations
-
-**synthesis**
-- [ ] One paragraph + one number per finding in `notes/findings.md`
-- [ ] Main message in one sentence
-- [ ] Weekly update to Arianna with draft figures; ask which matter most for the talk
-
-## Results and presentation
-
-**freeze the analysis**
-- [ ] Re-run all notebooks top to bottom from a fresh kernel
-- [ ] Final figures to `figures/` (PNG + PDF, big fonts, the takeaway as the title)
+## Step 6 · Results and presentation (`notebooks/06_figures`)
+- [ ] Make the final figures (A: G vs M per dataset, B: verdict shares, C: validation, D: manual vs CellTypist)
 - [ ] Fill in the README results section
+- [ ] Send a short summary + figures to Arianna; ask the open questions in `notes/questions.md`
+- [ ] Build the slides (outline below), rehearse twice
+- [ ] `git tag v1.0-presentation && git push --tags`
 
-**slides (adjust to the professor's format)**
+### Slide outline
 1. Title
 2. Why labels matter: models learn from them as ground truth
-3. How cells are annotated (Luecken, Pasquini)
-4. Marker genes and CellMarker 2.0
-5. Cell Ontology and how CELLxGENE standardizes labels
-6. Sources of variability
-7. Data: blood datasets and their annotation strategies
-8. Finding 1: granularity
-9. Finding 2: biological identity
-10. Finding 3: cross-study agreement
-11. Finding 4: what explains the disagreements
-12. Verdict: usable as ground truth, and under which conditions?
-13. Limitations and next steps
-14. Thanks + repo link
+3. How cells are annotated (manual markers, references, classifiers) and why labels differ
+4. Two dimensions of a good label: granularity and biological identity
+5. The algorithm: G, M, S and the four verdicts (one diagram)
+6. Marker reference: CellMarker 2.0 and its cleaning
+7. Validation: the score reacts correctly to sabotage
+8. Manual vs algorithm on PBMC 3k
+9. CELLxGENE blood datasets: G vs M
+10. Which labels are usable as ground truth?
+11. Limitations (marker coverage of fine subtypes, blood only, AUROC depends on which other labels exist) and next steps
+12. Thanks + repo link
 
-send slides to Arianna for comments; rehearse alone once with a timer
-apply comments; rehearse twice (once with a listener); prepare answers to likely questions (why blood? why CellMarker? error or biology?)
-`git tag v1.0-presentation && git push --tags`
-
----
+## Possible extensions (only if time allows)
+- Another tissue (needs `tissues=[...]` in the marker reference)
+- A second marker database (PanglaoDB) to check that the results do not depend on CellMarker
+- Tune the thresholds (G ≥ 0.5, M ≥ 0.8) and see how the verdicts change
 
 ## Daily habits
 - Commit at the end of each working day: `git add -A && git commit -m "what changed" && git push`

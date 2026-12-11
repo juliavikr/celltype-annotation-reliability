@@ -1,50 +1,68 @@
 # How reliable are cell-type annotations?
 
 Public single-cell RNA-seq datasets label every cell with a cell type ("B cell", "CD14-positive monocyte", …).
-This project asks whether those labels are **consistent and reliable enough to be used as ground truth** for training future models.
+Can those labels be used as **ground truth** for training future models?
 
-**Scope:** human blood / PBMC · data from [CELLxGENE Census](https://chanzuckerberg.github.io/cellxgene-census/) · labels compared through the [Cell Ontology](https://github.com/chanzuckerberg/cellxgene-ontology-guide) · marker genes from CellMarker 2.0.
+This project builds **one general algorithm that scores the cell-type annotation of any dataset**. It checks two things:
+- **Granularity (G):** how specific each label is in the Cell Ontology.
+- **Biological identity (M):** whether the labelled cells express the label's known marker genes (consensus markers from CellMarker 2.0).
 
-## Questions
-1. **Granularity:** how specific are different studies' labels for the same cell populations?
-2. **Biological identity:** do cells labelled as type X express X's known marker genes?
-3. **Cross-study agreement:** does a classifier trained on one study reproduce another study's labels? Are disagreements near misses (parent/child terms) or real conflicts?
-4. **Explanation:** can disagreements be explained by differences in annotation strategy or in ontology usage?
+A third, marker-free check (**S**) measures whether cells with the same label group together.
+Every label gets a verdict: *reliable*, *broad*, *overconfident*, *weak* or *untested*.
 
-The day-by-day plan is in [PLAN.md](PLAN.md).
+The algorithm is validated by deliberately damaging labels, compared with manual annotation on PBMC 3k, and applied to blood datasets from [CELLxGENE Census](https://chanzuckerberg.github.io/cellxgene-census/).
+
+The step-by-step plan is in [PLAN.md](PLAN.md).
+
+## Quick start
+```bash
+conda env create -f environment.yml
+conda activate celltype-rel
+pytest                      # 9 tests should pass
+jupyter lab
+```
+
+Use the algorithm in Python:
+```python
+import pandas as pd
+from celltype_rel.score import annotation_report
+
+ref = pd.read_csv("data/processed/markers_blood.csv")          # made by notebook 02
+per_label, summary = annotation_report(
+    adata,                                   # normalized + log-transformed AnnData
+    label_key="cell_type_ontology_term_id",  # CELLxGENE label column (Cell Ontology IDs)
+    marker_ref=ref,
+    gene_symbol_key="feature_name",          # Census keeps gene symbols here
+    use_raw=False,
+)
+```
+or from the command line: `python scripts/score_dataset.py my_data.h5ad --label-key cell_type_ontology_term_id`.
 
 ## Repository layout
 ```
-PLAN.md               4-week plan with checklists
+PLAN.md               what to do next, as checklists
+src/celltype_rel/     the algorithm
+    ontology.py         Cell Ontology lookups, specificity (G)
+    markers.py          consensus marker reference from CellMarker 2.0
+    score.py            G, M, S, verdicts, dataset summary, label-sabotage helpers
+scripts/              command-line tools (score_dataset.py, cellmarker_lookup.py)
 notebooks/            analysis, run in numeric order
-src/celltype_rel/     reusable helpers (Cell Ontology lookups, …)
-tests/                small checks for the helpers (run: pytest)
-notes/                glossary, paper notes, daily log, questions, findings
-figures/              final figures
-results/              small result tables
+tests/                checks for the algorithm (run: pytest)
+notes/                glossary, paper notes, log, questions, findings
+figures/  results/    outputs
 data/                 not tracked by git; see data/README.md
-```
-
-## Setup
-```bash
-git clone https://github.com/juliavikr/celltype-annotation-reliability.git
-cd celltype-annotation-reliability
-conda env create -f environment.yml
-conda activate celltype-rel
-pytest            # should report 3 passed
-jupyter lab
 ```
 
 ## Notebooks
 | # | Notebook | Purpose |
 |---|----------|---------|
-| 00 | `00_learning_pbmc3k` | Learning: the standard scanpy workflow and manual annotation |
-| 01 | `01_census_metadata` | Pull blood cell metadata from Census; choose datasets |
-| 02 | `02_ontology_granularity` | Finding 1: label granularity |
-| 03 | `03_download_expression` | Expression data (and original author labels) |
-| 04 | `04_marker_support` | Finding 2: marker support for labels |
-| 05 | `05_label_transfer` | Finding 3: cross-study agreement |
-| 06 | `06_explain_discrepancies` | Finding 4: annotation strategy and ontology usage |
+| 00 | `00_learning_pbmc3k` | Learning: scanpy workflow, manual annotation, CellTypist |
+| 01 | `01_census_metadata` | Browse blood cell metadata in Census |
+| 02 | `02_marker_reference` | Build the consensus marker reference |
+| 03 | `03_score_pbmc3k` | Manual vs CellTypist annotation, scored by the algorithm |
+| 04 | `04_validation` | Sabotage tests: does the score react correctly? |
+| 05 | `05_census_datasets` | Apply the score to CELLxGENE blood datasets |
+| 06 | `06_figures` | Final figures |
 
 ## Results
 _In progress._

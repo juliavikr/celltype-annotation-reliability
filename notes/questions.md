@@ -1,6 +1,9 @@
 # Questions
 
 ## Open
+- [ ] **Arianna:** final output as one combined number per dataset, or G and M side by side? (Currently both: side by side + optional harmonic mean `GM_harmonic`.)
+- [ ] **Arianna:** are the thresholds sensible (specific = G ≥ 0.5, supported = M ≥ 0.8, markers from ≥ 3 papers)?
+- [ ] **Arianna:** fine subtypes often borrow markers from their parent type. Is that acceptable, or should they count as "untested"?
 - [ ] **Professor:** presentation date, format, length, audience?
 
 ## Answered
