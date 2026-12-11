@@ -43,25 +43,24 @@ If you fall behind: Findings 1, 2 and 4 (strategy part) are enough for a solid t
 - [x] Fill in `notes/glossary.md` and `notes/papers/luecken.md`
 
 **hands-on**
-- [ ] Notebook `00_learning_pbmc3k`: run the scanpy PBMC 3k tutorial, explaining each step in your own words
-- [ ] Label the clusters by hand using marker genes
+- [x] Notebook `00_learning_pbmc3k`: run the scanpy PBMC 3k tutorial, explaining each step in your own words
+- [x] Label the clusters by hand using marker genes
 
 **Pasquini et al. (2021)**
-- [ ] Read section 2: marker-database methods, correlation with a reference, supervised classifiers
-- [ ] In `notes/papers/pasquini.md`, make a table: method family · input needed · example tool · weak spot
-- [ ] Note the cell *type* vs cell *state* distinction, a source of disagreement
+- [x] Read section 2: marker-database methods, correlation with a reference, supervised classifiers
+- [x] In `notes/papers/pasquini.md`, make a table: method family · input needed · example tool · weak spot
+- [x] Note the cell *type* vs cell *state* distinction, a source of disagreement
 
 **Hu et al. (2023), CellMarker 2.0**
-- [ ] Read the abstract, database construction and statistics; skim the web tools
-- [ ] On the website, look up B cell, CD14+ monocyte and NK cell: how many markers each? Do sources agree?
-- [ ] Download the human marker table to `data/raw/cellmarker2_human.xlsx`
-- [ ] Fill in `notes/papers/hu.md`
+- [x] Read the abstract, database construction and statistics; skim the web tools
+- [x] On the website, look up B cell, CD14+ monocyte and NK cell: how many markers each? Do sources agree?
+- [x] Download the human marker table to `data/raw/cellmarker2_human.xlsx`
+- [x] Fill in `notes/papers/hu.md`
 
 **ontologies + manual vs automated**
-- [ ] Browse the Cell Ontology on EBI OLS: B cell → parents up to "cell", children down
-- [ ] Read the README of `chanzuckerberg/cellxgene-ontology-guide`; try `src/celltype_rel/ontology.py` in a notebook
-- [ ] In notebook 00, run CellTypist and compare with your manual labels
-- [ ] Weekly update to Arianna (done · learned · unclear · next)
+- [x] Browse the Cell Ontology on EBI OLS: B cell → parents up to "cell", children down
+- [x] Read the README of `chanzuckerberg/cellxgene-ontology-guide`; try `src/celltype_rel/ontology.py` in a notebook
+- [x] In notebook 00, run CellTypist and compare with your manual labels
 
 ##Data, ontology, strategies
 
