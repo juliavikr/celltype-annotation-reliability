@@ -62,7 +62,7 @@ If you fall behind: Findings 1, 2 and 4 (strategy part) are enough for a solid t
 - [x] Read the README of `chanzuckerberg/cellxgene-ontology-guide`; try `src/celltype_rel/ontology.py` in a notebook
 - [x] In notebook 00, run CellTypist and compare with your manual labels
 
-##Data, ontology, strategies
+## Data, ontology, strategies
 
 **meet CELLxGENE**
 - [ ] On cellxgene.cziscience.com open 2–3 blood datasets in the Explorer; colour by `cell_type`; also look at the authors' own label columns
